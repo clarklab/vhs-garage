@@ -19,7 +19,7 @@ const LOGOS = [
 
 <Base
   title="Brand"
-  description="VHS Garage logos in brand yellow — download as SVG or high-res PNG."
+  description="VHS Garage logos in brand yellow — download as SVG or high-res PNG — plus the video bump."
 >
   <style>
     .scanlines {
@@ -89,6 +89,27 @@ const LOGOS = [
           </li>
         ))}
       </ul>
+
+      <!-- Video bump. The mp4 lives only in public/brand/ (it's 12 MB, so
+           not duplicated in brand/). It's already fast-start encoded, so
+           preload="none" + a poster keeps the page light until play. -->
+      <section class="logo-card mt-5">
+        <video
+          class="block w-full aspect-video bg-black"
+          src="/brand/vhs-garage-bump.mp4"
+          poster="/brand/vhs-garage-bump-poster.jpg"
+          controls
+          playsinline
+          preload="none"
+        ></video>
+        <div class="flex flex-wrap items-end gap-3 p-4 border-t border-white/10">
+          <div class="flex-1 min-w-[10rem]">
+            <h2 class="text-white text-base leading-tight">Video bump</h2>
+            <p class="text-white/45 text-xs mt-1">20-second ident with sound · 1920 × 1080</p>
+          </div>
+          <a class="dl px-3 py-1.5 text-xs uppercase tracking-wider" href="/brand/vhs-garage-bump.mp4" download>MP4</a>
+        </div>
+      </section>
 
       <p class="text-white/30 text-[11px] mt-10">
         <a href="/" class="hover:text-white/60 transition-colors">vhsgarage.com</a>
