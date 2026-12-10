@@ -1,0 +1,98 @@
+---
+import Base from '../layouts/Base.astro';
+
+// /brand — the logo kit. One card per logo with SVG + PNG downloads.
+//
+// The files live in public/brand/ and are generated from the source art
+// in brand/ by `node scripts/brand-assets.mjs` (recolored to the brand
+// yellow, PNGs at 1500px on the long side, transparent background).
+// Add a logo there, re-run the script, then add a row here.
+
+const YELLOW = '#FFD900';
+
+const LOGOS = [
+  { file: 'vhs-garage-logo-complete', name: 'Full lockup', note: 'Wordmark, striped V, and "Video Distributors"', png: '1500 × 1194' },
+  { file: 'vhs-garage-simple', name: 'Simple lockup', note: 'Wordmark, solid V, and "Video Distributors"', png: '1500 × 1278' },
+  { file: 'vhs-garage-v-only', name: 'V mark', note: 'The striped V on its own', png: '1500 × 888' },
+];
+---
+
+<Base
+  title="Brand"
+  description="VHS Garage logos in brand yellow — download as SVG or high-res PNG."
+>
+  <style>
+    .scanlines {
+      background: repeating-linear-gradient(
+        to bottom,
+        transparent 0,
+        transparent 2px,
+        rgba(255, 255, 255, 0.035) 2px,
+        rgba(255, 255, 255, 0.035) 3px
+      );
+    }
+    .logo-card {
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.02);
+    }
+    .dl {
+      border: 1px solid rgba(255, 217, 0, 0.45);
+      color: #FFD900;
+      transition: background 0.15s, color 0.15s;
+    }
+    .dl:hover,
+    .dl:focus-visible {
+      background: #FFD900;
+      color: #000;
+      outline: none;
+    }
+  </style>
+
+  <div aria-hidden="true" class="fixed inset-0 z-0 pointer-events-none scanlines"></div>
+
+  <main class="relative z-10 min-h-svh px-5 py-12 sm:py-16">
+    <div class="max-w-4xl mx-auto">
+      <header class="mb-10">
+        <p class="text-[11px] uppercase tracking-[0.25em] text-white/40 mb-2">Brand kit</p>
+        <h1 class="text-3xl sm:text-4xl text-white mb-3">VHS Garage logos</h1>
+        <p class="text-white/55 text-sm max-w-xl">
+          Every mark in brand yellow. Grab the SVG for anything that scales,
+          or the 1500px PNG (transparent background) for everything else.
+        </p>
+        <div class="flex items-center gap-2.5 mt-5">
+          <span class="inline-block w-5 h-5" style={`background:${YELLOW}`}></span>
+          <code class="text-white/70 text-xs tracking-wider">{YELLOW}</code>
+        </div>
+      </header>
+
+      <ul class="grid gap-5 sm:grid-cols-2">
+        {LOGOS.map((l) => (
+          <li class="logo-card flex flex-col">
+            <div class="flex items-center justify-center aspect-[4/3] p-10 bg-black">
+              <img
+                src={`/brand/${l.file}.svg`}
+                alt={`VHS Garage ${l.name.toLowerCase()}`}
+                class="max-w-full max-h-full object-contain"
+                loading="lazy"
+              />
+            </div>
+            <div class="flex flex-wrap items-end gap-3 p-4 border-t border-white/10">
+              <div class="flex-1 min-w-[10rem]">
+                <h2 class="text-white text-base leading-tight">{l.name}</h2>
+                <p class="text-white/45 text-xs mt-1">{l.note}</p>
+              </div>
+              <div class="flex gap-2">
+                <a class="dl px-3 py-1.5 text-xs uppercase tracking-wider" href={`/brand/${l.file}.svg`} download>SVG</a>
+                <a class="dl px-3 py-1.5 text-xs uppercase tracking-wider" href={`/brand/${l.file}.png`} download title={`${l.png} px`}>PNG</a>
+              </div>
+            </div>
+          </li>
+        ))}
+      </ul>
+
+      <p class="text-white/30 text-[11px] mt-10">
+        <a href="/" class="hover:text-white/60 transition-colors">vhsgarage.com</a>
+      </p>
+    </div>
+  </main>
+</Base>
