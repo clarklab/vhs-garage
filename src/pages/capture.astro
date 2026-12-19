@@ -80,6 +80,45 @@ import { BUILD_ID } from '../utils/build-id.js';
         0 calc(100% - var(--p))
       );
     }
+    /* Auto-stop timer button — small, quiet until armed, then red with
+       a live countdown so it reads from across the room. */
+    .autostop-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 7px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: transparent;
+      color: rgba(255, 255, 255, 0.45);
+      font-family: 'VCR', monospace;
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      transition: color 0.2s, border-color 0.2s, background 0.2s;
+    }
+    .autostop-btn:hover { color: rgba(255, 255, 255, 0.85); border-color: rgba(255, 255, 255, 0.4); }
+    .autostop-btn svg { width: 14px; height: 14px; fill: currentColor; }
+    .autostop-btn.is-armed { color: #ef5350; border-color: rgba(229, 57, 53, 0.6); }
+    .autostop-btn.is-armed:hover { background: rgba(229, 57, 53, 0.1); }
+    /* :global — the preset chips are built in JS, so Astro's scoped
+       attribute never lands on them. */
+    :global(.autostop-chip) {
+      padding: 5px 0;
+      min-width: 44px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: transparent;
+      color: rgba(255, 255, 255, 0.7);
+      font-family: 'VCR', monospace;
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      transition: color 0.15s, border-color 0.15s, background 0.15s;
+    }
+    :global(.autostop-chip:hover) { color: #fff; border-color: rgba(255, 255, 255, 0.55); background: rgba(255, 255, 255, 0.05); }
+    :global(.autostop-chip.is-active) { color: #ef5350; border-color: #e53935; }
+    #autostop-custom-set { padding: 4px 10px; min-width: 0; }
+
     .rec-btn .rec-dot {
       width: 10px;
       height: 10px;
@@ -734,6 +773,7 @@ import { BUILD_ID } from '../utils/build-id.js';
             <div id="rec-overlay-timer" class="hidden absolute top-3 right-4 text-red-500 tabular-nums z-10" style="text-shadow: 0 0 10px rgba(229,57,53,0.7), 0 0 20px rgba(229,57,53,0.4);">
               00:00:00
             </div>
+            <div id="rec-overlay-autostop" class="hidden absolute top-9 right-4 text-[10px] tracking-wider text-red-400/80 tabular-nums z-10"></div>
             <!-- Shown when no capture device is selected. The pixel icon
                  is video-camera-solid from @hackernoon/pixel-icon-library
                  (icons/SVG/solid/video-camera-solid.svg) inlined so it
@@ -772,7 +812,13 @@ import { BUILD_ID } from '../utils/build-id.js';
               <svg id="mute-icon-off" class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/></svg>
             </button>
             <span id="rec-timer" class="text-lg tabular-nums">00:00:00</span>
-            <span id="rec-size" class="text-xs text-white/40">0.0 MB</span>
+            <span id="rec-size" class="text-xs text-white/40 whitespace-nowrap">0.0 MB</span>
+            <!-- Auto-stop: pick a duration (or arm it before REC) and the
+                 take stops + saves itself. Wired in auto-stop.js. -->
+            <button id="autostop-btn" type="button" class="autostop-btn shrink-0" aria-haspopup="true" aria-expanded="false" title="Stop recording automatically after a set time">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 1h6v2H9zM11 3h2v2h-2zM8 5h8v1H8zM6 6h2v1H6zM16 6h2v1h-2zM5 7h1v2H5zM18 7h1v2h-1zM4 9h1v6H4zM19 9h1v6h-1zM5 15h1v2H5zM18 15h1v2h-1zM6 17h2v1H6zM16 17h2v1h-2zM8 18h8v1H8zM11 8h2v5h-2zM13 12h3v1h-3zM19 3h2v1h-2zM20 4h2v2h-2z"/></svg>
+              <span id="autostop-label">Auto-stop</span>
+            </button>
             <div class="flex-1"></div>
             <!-- Save Data + Publish to YouTube were here; both retired since
                  sidebar auto-saves Clip Info on every keystroke and the
@@ -1910,6 +1956,23 @@ import { BUILD_ID } from '../utils/build-id.js';
         </button>
       </div>
     </div>
+  </div>
+
+  <!-- Auto-stop popover — opened by the timer button next to the REC
+       clock. Presets + custom duration; see auto-stop.js. -->
+  <div id="autostop-popover" class="hidden fixed z-30 bg-black/95 border border-white/20 p-3 text-[10px] uppercase tracking-wider" style="width: 232px; font-family: 'VCR', monospace;" role="dialog" aria-label="Auto-stop timer">
+    <div class="text-white/85 mb-1">░ Auto-stop ░</div>
+    <div id="autostop-status" class="text-white/45 normal-case tracking-normal mb-2"></div>
+    <div id="autostop-presets" class="grid grid-cols-3 gap-1.5 mb-2"></div>
+    <div class="flex items-center gap-1.5">
+      <input id="autostop-custom" type="text" inputmode="text" autocomplete="off" spellcheck="false"
+        placeholder="Custom: 90 or 1:30"
+        class="flex-1 min-w-0 bg-black border border-white/20 text-white text-[11px] px-2 py-1 normal-case tracking-normal placeholder:text-white/30 focus:border-white/50 focus:outline-none" />
+      <button id="autostop-custom-set" type="button" class="autostop-chip">Set</button>
+    </div>
+    <div id="autostop-custom-error" class="hidden text-amber-400 normal-case tracking-normal mt-1">Try minutes (90), h:mm (1:30) or 2h. Max 12 hours.</div>
+    <button id="autostop-off" type="button" class="hidden mt-2 w-full text-white/40 hover:text-white/80 text-left transition-colors">× Turn off auto-stop</button>
+    <div class="mt-2 pt-2 border-t border-white/10 text-white/35 normal-case tracking-normal leading-snug">Your screen stays awake while recording. Keep this tab in front, and leave the laptop lid open.</div>
   </div>
 
   <!-- Stream info popover — opened by the ⓘ icon next to the Live

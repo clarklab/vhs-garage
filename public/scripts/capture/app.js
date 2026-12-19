@@ -19,6 +19,8 @@ import {
 import { startDetection, stopDetection, pauseDetection, resumeDetection } from './detector.js';
 import { initMeter, initMeterFromElement, pauseMeter, stopMeter } from './meter.js';
 import { buildProcessedStream } from './audio-chain.js';
+import { wireAutoStop } from './auto-stop.js';
+import { wireWakeLock } from './wake-lock.js';
 import { processClipAudio, applyAspectMetadata, releaseFFmpeg } from './audio-processor.js';
 import { readStreamStats, startFpsMeter, readFileAspect } from './stream-stats.js';
 import {
@@ -194,6 +196,24 @@ async function startApp() {
   wireDeviceSelectors();
   wireWebcamSelector();
   wireRecordButton();
+  try {
+    wireAutoStop({
+      isRecording,
+      isFinalizing,
+      onAutoStopped: (ms) => {
+        const mins = Math.round(ms / 60000);
+        const len = mins >= 60 ? `${Math.floor(mins / 60)}h${mins % 60 ? ` ${mins % 60}m` : ''}` : mins ? `${mins} min` : `${Math.round(ms / 1000)} sec`;
+        showInfoToast('Auto-stopped', `Recording stopped after ${len} and is saving to your folder.`);
+      },
+    });
+  } catch (e) {
+    console.error('[auto-stop] failed to wire, recording still works without it:', e);
+  }
+  try {
+    wireWakeLock({ isRecording, isFinalizing });
+  } catch (e) {
+    console.error('[wake-lock] failed to wire, recording still works without it:', e);
+  }
   wireSleeveCapture();
   wireViewToggle();
   wireDevicePopover();
@@ -510,7 +530,7 @@ function wireKeyboardShortcuts() {
     return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || el.isContentEditable;
   };
   const isModalOpen = () => {
-    const ids = ['clip-player-modal', 'settings-popover', 'device-popover', 'welcome-modal', 'stream-info-popover'];
+    const ids = ['clip-player-modal', 'settings-popover', 'device-popover', 'welcome-modal', 'stream-info-popover', 'autostop-popover'];
     return ids.some(id => {
       const el = document.getElementById(id);
       return el && !el.classList.contains('hidden');
