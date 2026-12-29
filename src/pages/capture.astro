@@ -119,6 +119,19 @@ import { BUILD_ID } from '../utils/build-id.js';
     :global(.autostop-chip.is-active) { color: #ef5350; border-color: #e53935; }
     #autostop-custom-set { padding: 4px 10px; min-width: 0; }
 
+    /* Deck controls row — see the #deck-controls markup comment. */
+    .deck-controls { container-type: inline-size; }
+    @container (max-width: 920px) {
+      .lib-btn { padding: 8px 10px; }
+      .lib-btn .btn-label { display: none; }
+      /* Keep the Delete confirm readable even when compact. */
+      .lib-btn.is-confirming .btn-label { display: inline; }
+      .autostop-btn:not(.is-armed) #autostop-label { display: none; }
+    }
+    @container (max-width: 640px) {
+      .rec-btn { padding: 8px 12px; }
+    }
+
     .rec-btn .rec-dot {
       width: 10px;
       height: 10px;
@@ -700,12 +713,12 @@ import { BUILD_ID } from '../utils/build-id.js';
     <!-- Content area: full-width, no max-width / centering — columns own the
          page edge-to-edge so each gets all the horizontal room. -->
     <div class="flex-1 min-h-0 flex flex-col">
-    <div class="flex-1 grid md:grid-cols-[1fr_320px] lg:grid-cols-[1fr_300px_320px] min-h-0">
+    <div class="flex-1 grid md:grid-cols-[minmax(0,1fr)_320px] lg:grid-cols-[minmax(0,1fr)_300px_320px] min-h-0">
 
       <!-- Column 1: Live preview + recording controls. Plain div, no outer
            border — the column dividers (border-l on cols 2 and 3) are the
            only verticals between sections. -->
-      <div class="flex flex-col min-h-0 p-4">
+      <div class="flex flex-col min-h-0 min-w-0 p-4">
         <!-- Source toggle. Both Live and Last Recording render; playback
              stays hidden until a recording exists. Sits at the column top
              as a plain header strip (was a fieldset legend before). -->
@@ -802,8 +815,11 @@ import { BUILD_ID } from '../utils/build-id.js';
           <!-- Audio spectrum meter -->
           <canvas id="audio-meter" class="w-full h-6 mt-0" style="image-rendering: pixelated;"></canvas>
 
-          <!-- Controls below preview -->
-          <div class="flex items-center gap-3 py-2">
+          <!-- Controls below preview. A size container: when the column
+               gets narrow (laptop screens, all playback buttons showing)
+               the buttons drop to icon-only instead of pushing the page
+               wider than the window. -->
+          <div id="deck-controls" class="deck-controls flex flex-wrap items-center gap-x-3 gap-y-2 py-2">
             <button id="rec-btn" class="rec-btn pixel-btn shrink-0" title="Record">
               <span class="rec-dot"></span><span class="rec-label">REC</span>
             </button>
@@ -830,7 +846,7 @@ import { BUILD_ID } from '../utils/build-id.js';
                 <path d="m4,6v8h1v8h1v1h12v-1h1v-8h1V6H4Zm14,7h-1v8H7v-8h-1v-5h12v5Z"/>
                 <polygon points="21 3 21 5 3 5 3 3 4 3 4 2 9 2 9 1 15 1 15 2 20 2 20 3 21 3"/>
               </svg>
-              Delete
+              <span class="btn-label">Delete</span>
             </button>
             <!-- Trim button — same hidden-until-playback pattern as Delete.
                  Icon is page-break.svg from @hackernoon/pixel-icon-library
@@ -845,7 +861,7 @@ import { BUILD_ID } from '../utils/build-id.js';
                 <polygon points="21 16 21 23 19 23 19 18 5 18 5 23 3 23 3 16 21 16"/>
                 <rect x="18" y="11" width="5" height="2"/>
               </svg>
-              Trim
+              <span class="btn-label">Trim</span>
             </button>
             <!-- Shorts: cuts a vertical (9:16) crop + 30-60s window from
                  the playback and saves it as its own clip flagged isShort.
@@ -857,7 +873,7 @@ import { BUILD_ID } from '../utils/build-id.js';
                 <path d="M8 2h8v1H8zM8 21h8v1H8zM8 3h1v18H8zM15 3h1v18h-1z"/>
                 <polygon points="11 9 11 15 12 15 12 16 13 16 13 15 14 15 14 14 15 14 15 10 14 10 14 9 13 9 13 8 12 8 12 9"/>
               </svg>
-              Short
+              <span class="btn-label">Short</span>
             </button>
             <button id="to-library-btn" class="lib-btn pixel-btn shrink-0" title="Library">
               <!-- Folder Open icon from @hackernoon/pixel-icon-library
@@ -866,7 +882,7 @@ import { BUILD_ID } from '../utils/build-id.js';
                 <path d="m6,10v2h-1v2h-1v2h-1v2h-1v3h1v1h15v-1h1v-3h1v-2h1v-2h1v-2h1v-2H6Zm14,4h-1v2h-1v2h-1v2H4v-2h1v-2h1v-2h1v-2h13v2Z"/>
                 <polygon points="20 5 20 9 18 9 18 6 9 6 9 5 8 5 8 4 3 4 3 14 2 14 2 16 1 16 1 3 2 3 2 2 9 2 9 3 10 3 10 4 19 4 19 5 20 5"/>
               </svg>
-              Library
+              <span class="btn-label">Library</span>
             </button>
           </div>
 

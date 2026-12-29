@@ -7029,19 +7029,26 @@ function wirePlaybackTabs() {
   }
 
   let deleteConfirmPending = false;
+  // Swap only the label span so the trash icon survives the confirm.
+  const setDeleteLabel = (text, confirming) => {
+    const label = deleteBtn.querySelector('.btn-label');
+    if (label) label.textContent = text;
+    else deleteBtn.textContent = text;
+    deleteBtn.classList.toggle('is-confirming', confirming);
+  };
   deleteBtn.addEventListener('click', async () => {
     if (!lastClipId) return;
 
     // Two-click confirm: first click shows "ARE YOU SURE?", second click deletes
     if (!deleteConfirmPending) {
       deleteConfirmPending = true;
-      deleteBtn.textContent = 'ARE YOU SURE?';
+      setDeleteLabel('ARE YOU SURE?', true);
       deleteBtn.classList.add('text-red-400');
       // Reset after 3 seconds if not confirmed
       setTimeout(() => {
         if (deleteConfirmPending) {
           deleteConfirmPending = false;
-          deleteBtn.textContent = 'Delete';
+          setDeleteLabel('Delete', false);
           deleteBtn.classList.remove('text-red-400');
         }
       }, 3000);
@@ -7093,7 +7100,7 @@ function wirePlaybackTabs() {
     hasPlayback = false;
     showLiveTab();
     deleteBtn.classList.add('hidden');
-    deleteBtn.textContent = 'Delete';
+    setDeleteLabel('Delete', false);
     deleteBtn.classList.remove('text-red-400');
     // showLiveTab already hides + exits Trim, but be explicit here
     // since showLiveTab might short-circuit if previewMode was already
